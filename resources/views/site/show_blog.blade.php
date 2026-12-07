@@ -2,8 +2,30 @@
 <html lang="en">
 
 <head>
-    <meta charset="utf-8">
-    <title>Blog - Sen Carrefour Jeunesse</title>
+    @php
+        $ogTitle = $blog->title;
+        $ogDescription = $blog->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($blog->content), 160);
+        $ogImage = $blog->image ? asset('public/' . $blog->image) : asset('images/og-default.jpg');
+    @endphp
+
+    <title>{{ $ogTitle }} - Sen Carrefour Jeunesse</title>
+    <meta name="description" content="{{ $ogDescription }}">
+
+    <!-- Aperçu WhatsApp / Facebook / LinkedIn -->
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Sen Carrefour Jeunesse">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:title" content="{{ $ogTitle }}">
+    <meta property="og:description" content="{{ $ogDescription }}">
+    <meta property="og:url" content="{{ route('blog.show', $blog) }}">
+    <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:image:alt" content="{{ $ogTitle }}">
+    @if($blog->published_at)
+        <meta property="article:published_time" content="{{ $blog->published_at->toAtomString() }}">
+    @endif
+    @if($blog->category)
+        <meta property="article:section" content="{{ $blog->category->name }}">
+    @endif
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="" name="keywords">
     <meta content="" name="description">
@@ -56,34 +78,46 @@
 
         <div class="container-xxl py-5">
             <div class="container">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        @if($blog->category)
+                            <a href="{{ route('site.blog', ['category' => $blog->category->slug]) }}"
+                                class="badge bg-primary text-decoration-none mb-3">{{ $blog->category->name }}</a>
+                        @endif
+                        <h1 class="mb-2">{{ $blog->title }}</h1>
+                        <p class="text-muted mb-4">
+                            <i class="far fa-calendar-alt me-1"></i>{{ $blog->published_at->translatedFormat('d F Y') }}
+                        </p>
 
-                <div class="row justify-content-center g-4 align-items-stretch">
-                    @if($blog->image)
-                        <div class="col-md-4 d-flex">
-                            <img src="{{ asset('public/' . $blog->image) }}" class="img-fluid rounded"
-                                alt="{{ $blog->title }}" style="object-fit: cover; width: 100%; height: 100%;">
-                        </div>
-                    @endif
+                        @if($blog->image)
+                            <img src="{{ asset('public/' . $blog->image) }}" alt="{{ $blog->title }}"
+                                class="img-fluid rounded w-100 mb-4" style="max-height: 450px; object-fit: cover;">
+                        @endif
 
-                    <div class="{{ $blog->image ? 'col-md-8' : 'col-md-12' }} d-flex flex-column">
-                        <!-- Titre -->
-                        <h2 class="mb-3">{{ $blog->title }}</h2>
+                        @if($blog->excerpt)
+                            <p class="lead fst-italic">{{ $blog->excerpt }}</p>
+                        @endif
 
-                        <!-- Description complète -->
-                        <div class="blog-content mb-4 flex-grow-1">
+                        <div class="blog-content" style="line-height: 1.8;">
                             {!! nl2br(e($blog->content)) !!}
                         </div>
 
-                        <!-- Bouton retour -->
-                        <div class="text-start mt-auto">
-                            <a href="{{ route('site.blog') }}" class="btn btn-primary">
-                                ← Retour aux articles
-                            </a>
-                        </div>
+                        @if($related->count())
+                            <hr class="my-5">
+                            <h4 class="mb-3">Dans la même catégorie</h4>
+                            <ul class="list-unstyled">
+                                @foreach($related as $item)
+                                    <li class="mb-2">
+                                        <a href="{{ route('blog.show', $item) }}">{{ $item->title }}</a>
+                                        <small class="text-muted">· {{ $item->published_at->translatedFormat('d F Y') }}</small>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        @endif
+
+                        <a href="{{ route('site.blog') }}" class="btn btn-outline-primary mt-4">← Retour au blog</a>
                     </div>
                 </div>
-
-
             </div>
         </div>
 

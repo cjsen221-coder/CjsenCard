@@ -19,12 +19,13 @@ class CardQr extends Model
 
     public function isAssigned(): bool
     {
-        return $this->card_id !== null;
+        // Attribué seulement si la carte existe vraiment
+        return $this->card_id !== null && $this->card !== null;
     }
 
     public function scopeAvailable(Builder $query): Builder
     {
-        return $query->whereNull('card_id');
+        return $query->whereDoesntHave('card');
     }
 
     /** 1 → CJSEN-001 */

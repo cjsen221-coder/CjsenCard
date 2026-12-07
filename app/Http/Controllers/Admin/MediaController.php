@@ -56,11 +56,10 @@ class MediaController extends Controller
         return view('medias.show', compact('media'));
     }
 
-    public function edit(Event $media)
+    public function edit(Event $event)
     {
-        // page d'édition de l'événement + gestion des images
-        $media->load('media');
-        return view('media.edit', compact('media'));
+        $event->load('media');
+        return view('media.edit', ['media' => $event]); // les vues restent inchangées
     }
 
     public function update(Request $request, Event $event)

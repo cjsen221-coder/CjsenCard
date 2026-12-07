@@ -2,8 +2,24 @@
 <html lang="en">
 
 <head>
-    <meta charset="utf-8">
-    <title>Média - Sen Carrefour Jeunesse</title>
+    @php
+        $ogTitle = $photo->title;
+        $ogDescription = $photo->description ?: \Illuminate\Support\Str::limit(strip_tags($photo->description), 160);
+        $ogImage = $photo->image ? asset('public/' . $photo->image) : asset('images/og-default.jpg');
+    @endphp
+
+    <title>{{ $ogTitle }} - Sen Carrefour Jeunesse</title>
+    <meta name="description" content="{{ $ogDescription }}">
+
+    <!-- Aperçu WhatsApp / Facebook / LinkedIn -->
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Sen Carrefour Jeunesse">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:title" content="{{ $ogTitle }}">
+    <meta property="og:description" content="{{ $ogDescription }}">
+    {{-- <meta property="og:url" content="{{ route('evenements.show', $photo->event) }}"> --}}
+    <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:image:alt" content="{{ $ogTitle }}">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="" name="keywords">
     <meta content="" name="description">
@@ -55,8 +71,8 @@
 
 
         <!-- Navbar & Hero Start -->
-        <x-hero title="{{ $photo->title }}" current="{{ $photo->title }}" parent="Média" parentUrl="{{ route('site.mediatheque') }}"
-            titleSize="display-4" />
+        <x-hero title="{{ $photo->title }}" current="{{ $photo->title }}" parent="Média"
+            parentUrl="{{ route('site.mediatheque') }}" titleSize="display-4" />
         <!-- Navbar & Hero End -->
 
 

@@ -24,14 +24,14 @@
     </select>
 
     {{-- DATE DE NAISSANCE --}}
-    <label class="block mb-2 font-semibold">Date de naissance</label>
+    {{-- <label class="block mb-2 font-semibold">Date de naissance</label>
     <input name="birthdate" type="date" class="w-full p-2 border rounded mb-4"
-        value="{{ old('birthdate', $card->birthdate ?? '') }}">
+        value="{{ old('birthdate', $card->birthdate ?? '') }}"> --}}
 
     {{-- NATIONALITÉ --}}
-    <label class="block mb-2 font-semibold">Nationalité</label>
+    {{-- <label class="block mb-2 font-semibold">Nationalité</label>
     <input name="nationality" type="text" class="w-full p-2 border rounded mb-4"
-        value="{{ old('nationality', $card->nationality ?? '') }}">
+        value="{{ old('nationality', $card->nationality ?? '') }}"> --}}
 
     {{-- ADRESSE --}}
     <label class="block mb-2 font-semibold">Adresse</label>
@@ -44,8 +44,8 @@
         value="{{ old('region', $card->region ?? '') }}">
 
     {{-- VILLE --}}
-    <label class="block mb-2 font-semibold">Ville</label>
-    <input name="city" type="text" class="w-full p-2 border rounded mb-4" value="{{ old('city', $card->city ?? '') }}">
+    {{-- <label class="block mb-2 font-semibold">Ville</label>
+    <input name="city" type="text" class="w-full p-2 border rounded mb-4" value="{{ old('city', $card->city ?? '') }}"> --}}
 
     {{-- EMAIL --}}
     <label class="block mb-2 font-semibold">Email</label>
@@ -58,20 +58,20 @@
         value="{{ old('phone', $card->phone ?? '') }}">
 
     {{-- WHATSAPP --}}
-    <label class="block mb-2 font-semibold">Numéro WhatsApp</label>
+    {{-- <label class="block mb-2 font-semibold">Numéro WhatsApp</label>
     <input name="whatsapp" type="text" class="w-full p-2 border rounded mb-4"
-        value="{{ old('whatsapp', $card->whatsapp ?? '') }}">
+        value="{{ old('whatsapp', $card->whatsapp ?? '') }}"> --}}
 
     {{-- AVATAR --}}
-    <label class="block mb-2 font-semibold">Photo / Avatar</label>
+    {{-- <label class="block mb-2 font-semibold">Photo / Avatar</label>
     @if($card->avatar ?? false)
         <img id="avatar-preview" src="{{ asset('public/storage/'. $card->avatar) }}" alt="avatar"
             class="w-20 h-20 rounded-full object-cover mb-2">
     @else
         <img id="avatar-preview" src="" alt="avatar" class="w-20 h-20 rounded-full object-cover mb-2 hidden">
-    @endif
+    @endif --}}
 
-    <input id="avatar" name="avatar" type="file" class="w-full p-2 border rounded mb-4" accept="image/*">
+    {{-- <input id="avatar" name="avatar" type="file" class="w-full p-2 border rounded mb-4" accept="image/*"> --}}
 
 
     <div class="mb-4">

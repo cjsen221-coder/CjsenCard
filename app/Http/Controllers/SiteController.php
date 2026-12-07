@@ -10,6 +10,7 @@ use App\Models\Temoignage;
 use App\Models\Video;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use App\Models\BlogCategory;
 
 class SiteController extends Controller
 {
@@ -21,7 +22,9 @@ class SiteController extends Controller
         // dd($temoignages);
 
         // Derniers articles, galerie et vidéos
-        $blogs = Blog::latest()->take(4)->get();
+        // $blogs = Blog::latest()->take(4)->get();
+        $blogs = Blog::with('category')->published()
+            ->orderByDesc('published_at')->orderByDesc('id')->take(4)->get();
         // $gallery = Media::latest()->take(10)->get();
         // Récupérer tous les événements avec leurs images
         $gallery = Event::with('media')->latest()->take(10)->get();
@@ -119,22 +122,34 @@ class SiteController extends Controller
 
     public function blog(Request $request)
     {
-        $query = Blog::query();
+        $categories = BlogCategory::orderBy('id')->get();
 
-        // Recherche par titre ou contenu
-        if ($request->filled('search')) {
-            $search = $request->search;
+        $blogs = Blog::with('category')->published()
+            ->when($request->filled('category'), fn($q) =>
+            $q->whereHas('category', fn($c) => $c->where('slug', $request->category)))
+            ->when($request->filled('search'), function ($q) use ($request) {
+                $s = $request->search;
+                $q->where(fn($w) => $w->where('title', 'LIKE', "%{$s}%")
+                    ->orWhere('excerpt', 'LIKE', "%{$s}%")
+                    ->orWhere('content', 'LIKE', "%{$s}%"));
+            })
+            ->orderByDesc('published_at')->orderByDesc('id')
+            ->paginate(9)->withQueryString();
 
-            $query->where('title', 'LIKE', "%{$search}%")
-                ->orWhere('content', 'LIKE', "%{$search}%");
-        }
-
-        $blogs = $query->latest()->paginate(9)->withQueryString();
-        return view('site.blog', compact('blogs'));
+        return view('site.blog', compact('blogs', 'categories'));
     }
+
     public function show_blog(Blog $blog)
     {
-        return view('site.show_blog', compact('blog'));
+        abort_unless($blog->published_at && $blog->published_at->lte(now()), 404);
+
+        $blog->load('category');
+        $related = Blog::published()
+            ->where('id', '!=', $blog->id)
+            ->where('blog_category_id', $blog->blog_category_id)
+            ->orderByDesc('published_at')->take(3)->get();
+
+        return view('site.show_blog', compact('blog', 'related'));
     }
 
     public function contact()
@@ -161,7 +176,7 @@ class SiteController extends Controller
         Mail::raw(
             "Nom: {$data['name']}\nEmail: {$data['email']}\nMessage: {$data['messageContent']}",
             function ($mail) use ($data) {
-                $mail->to('cjsen221@gmail.com')
+                $mail->to('cjsen@cjsen.sn')
                     ->subject($data['subject'])
                     ->from($data['email'], $data['name']);
             }

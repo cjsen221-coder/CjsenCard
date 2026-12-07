@@ -71,12 +71,12 @@
                     </select>
                     @error('honorMember')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
                 </div>
-
+{{-- 
                 <div class="sm:col-span-2">
                     <label for="avatar" class="block text-sm font-medium text-gray-700">Photo</label>
                     <input id="avatar" name="avatar" type="file" accept="image/*" class="mt-1 block w-full text-sm">
                     @error('avatar')<p class="text-sm text-red-600 mt-1">{{ $message }}</p>@enderror
-                </div>
+                </div> --}}
 
                 <div class="sm:col-span-2 flex items-center gap-3">
                     <button class="px-4 py-2 bg-indigo-600 text-white rounded-md text-sm" style="background-color: blue;">Valider et attribuer</button>

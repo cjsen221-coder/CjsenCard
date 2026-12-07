@@ -2,8 +2,25 @@
 <html lang="en">
 
 <head>
-    <meta charset="utf-8">
-    <title>Détails Domaines - Sen Carrefour Jeunesse</title>
+    @php
+        $ogTitle = $domaine->nom;
+        $ogDescription = $domaine->description ?: \Illuminate\Support\Str::limit(strip_tags($domaine->description), 160);
+        $ogImage = $domaine->image ? asset('public/' . $domaine->image) : asset('images/og-default.jpg');
+    @endphp
+
+    <title>{{ $ogTitle }} - Sen Carrefour Jeunesse</title>
+    <meta name="description" content="{{ $ogDescription }}">
+
+    <!-- Aperçu WhatsApp / Facebook / LinkedIn -->
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Sen Carrefour Jeunesse">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:title" content="{{ $ogTitle }}">
+    <meta property="og:description" content="{{ $ogDescription }}">
+    <meta property="og:url" content="{{ route('domaine.show', $domaine) }}">
+    <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:image:alt" content="{{ $ogTitle }}">
+
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
     <meta content="" name="keywords">
     <meta content="" name="description">

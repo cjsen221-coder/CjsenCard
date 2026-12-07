@@ -5,10 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Card;
 // use Barryvdh\DomPDF\Facade\Pdf;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use Illuminate\Support\Facades\DB;
 
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
 
 
 // use Dompdf\Dompdf;
@@ -152,19 +154,33 @@ class CardController extends Controller
         return redirect()->route('cards.show', $card)->with('success', 'Carte mise à jour avec succès !');
     }
 
-
     public function destroy(Card $card)
     {
-        if ($card->avatar && Storage::disk('public')->exists($card->avatar)) {
-            Storage::disk('public')->delete($card->avatar);
-        }
-        $card->delete();
+        $avatar = $card->avatar;
 
-        return redirect()->route('qr.index')->with('success', 'Carte supprimée avec succès !');
+        DB::transaction(function () use ($card) {
+            \App\Models\CardQr::where('card_id', $card->id)
+                ->update(['card_id' => null, 'assigned_at' => null]);
+
+            $card->delete();
+        });
+
+        if ($avatar && is_file(public_path('storage/' . $avatar))) {
+            unlink(public_path('storage/' . $avatar));
+        }
+
+        return redirect()->route('qr.index')
+            ->with('success', 'Carte supprimée. Le QR code est de nouveau disponible.');
     }
 
     public function show(Card $card)
     {
+        if (! Auth::check()) {
+            session()->put('url.intended', url()->current());
+
+            return response()->view('qr.restricted', [], 403);
+        }
+
         return view('cards.show', compact('card'));
     }
     public function showQr(Card $card)

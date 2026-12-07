@@ -22,15 +22,15 @@
 
         <p class="mb-2">
           <i class="fa fa-phone-alt me-3"></i>
-          <a href="tel:+221788495730" class="text-white text-decoration-none">
-            +221 78 849 57 30
+          <a href="tel:+221763778253" class="text-white text-decoration-none">
+            +221 76 377 82 53
           </a>
         </p>
 
         <p class="mb-2">
           <i class="fa fa-envelope me-3"></i>
-          <a href="mailto:cjsen221@gmail.com" class="text-white text-decoration-none">
-            cjsen221@gmail.com
+          <a href="mailto:cjsen@cjsen.sn" class="text-white text-decoration-none">
+            cjsen@cjsen.sn
           </a>
         </p>
 
@@ -89,7 +89,7 @@
           </div>
         @endif
 
-        {{-- <form action="{{ route('newsletter.subscribe') }}" method="POST" class="position-relative mx-auto"
+        <form action="{{ route('newsletter.subscribe') }}" method="POST" class="position-relative mx-auto"
           style="max-width: 400px;">
           @csrf
           <input class="form-control border-primary w-100 py-3 ps-4 pe-5 @error('email') is-invalid @enderror"
@@ -97,7 +97,7 @@
           <button type="submit" class="btn btn-primary py-2 position-absolute top-0 end-0 mt-2 me-2">
             S'inscrire
           </button>
-        </form> --}}
+        </form>
 
         @error('email')
           <p class="text-danger small mt-2">{{ $message }}</p>

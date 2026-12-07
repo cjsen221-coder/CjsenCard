@@ -44,6 +44,8 @@
     <link href="{{ asset('site/css/style.css') }}" rel="stylesheet">
     <link href="{{ asset('site/css/accueil.css') }}" rel="stylesheet">
 
+    <link href="{{ asset('site/css/blog.css') }}" rel="stylesheet">
+
 
 </head>
 
@@ -153,7 +155,8 @@
                             chômage endémique, dérèglements climatiques, désorientation scolaire et professionnelle,
                             perte de repères citoyens, inégalités grandissantes. </p>
                         <p class="mb-4"> Face à ces réalités, un constat s’impose : les jeunes ont soif de repères,
-                            d’opportunités et de cadres solides pour tracer leur chemin. C’est de ce constat qu’est né Sen
+                            d’opportunités et de cadres solides pour tracer leur chemin. C’est de ce constat qu’est né
+                            Sen
                             Carrefour Jeunesse (CJSEN), comme une réponse, mais aussi comme un appel : si nous voulons
                             transformer nos sociétés, nous devons d’abord donner à la jeunesse les moyens de se
                             transformer elle-même. </p>
@@ -292,40 +295,67 @@
                     <h1 class="fw-bold text-cjsen-blue-dark">Nos derniers articles</h1>
                 </div>
 
-                <div class="row g-4">
-                    @forelse($blogs as $blog)
-                        <div class="col-lg-6">
-                            <div class="d-flex align-items-start border rounded p-3 hover-shadow transition">
-                                <img class="flex-shrink-0 img-fluid rounded" loading="lazy"
-                                    src="{{ asset('public/' . $blog->image) }}" alt=""
-                                    style="width: 80px; height: 80px; object-fit: cover;">
-                                <div class="w-100 d-flex flex-column text-start ps-3">
-                                    <h5 class="border-bottom pb-1">{{ $blog->title }}</h5>
-                                    <small class="fst-italic text-muted">Publié le
-                                        {{ $blog->created_at->format('d M Y') }}</small>
-                                    {{-- <p class="mb-1">{{ Str::limit($blog->content, 100) }}</p> --}}
-                                    {{ preg_replace('/^(.{0,100}).*$/us', '$1...', $blog->content) }}
-                                    <a href="{{ route('blog.show', $blog->id) }}"
-                                        class="text-cjsen-primary fw-semibold mt-1">
-                                        Lire plus <i class="fa fa-arrow-right"></i>
+                <!-- Liste des articles -->
+
+                <div class="container">
+                    <div class="row g-4">
+                        @forelse($blogs as $blog)
+                            @php
+                                $words = count(preg_split('/\s+/u', trim(strip_tags($blog->content)), -1, PREG_SPLIT_NO_EMPTY));
+                                $minutes = max(1, (int) ceil($words / 200));
+                            @endphp
+                            <div class="col-md-6 col-lg-4">
+                                <article class="bl-card">
+                                    <a href="{{ route('blog.show', $blog) }}" class="bl-card-media">
+                                        @if($blog->image)
+                                            <img src="{{ asset('public/' . $blog->image) }}" alt="{{ $blog->title }}"
+                                                loading="lazy">
+                                        @else
+                                            <div class="bl-card-placeholder"><i class="fa-regular fa-newspaper"></i></div>
+                                        @endif
+                                        @if($blog->category)
+                                            <span class="bl-card-badge">{{ $blog->category->name }}</span>
+                                        @endif
                                     </a>
+                                    <div class="bl-card-body">
+                                        <div class="bl-meta">
+                                            <span><i
+                                                    class="fa-regular fa-calendar"></i>{{ optional($blog->published_at)->translatedFormat('d F Y') }}</span>
+                                            <span><i class="fa-regular fa-clock"></i>{{ $minutes }} min de lecture</span>
+                                        </div>
+                                        <h3 class="bl-card-title">
+                                            <a href="{{ route('blog.show', $blog) }}">{{ $blog->title }}</a>
+                                        </h3>
+                                        <p class="bl-card-excerpt">
+                                            {{ $blog->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($blog->content), 160) }}
+                                        </p>
+                                        <a href="{{ route('blog.show', $blog) }}" class="bl-card-link">
+                                            Lire la suite <i class="fa-solid fa-arrow-right"></i>
+                                        </a>
+                                    </div>
+                                </article>
+                            </div>
+                        @empty
+                            <div class="col-12">
+                                <div class="bl-empty">
+                                    <i class="fa-regular fa-face-frown-open"></i>
+                                    <h4>Aucun article trouvé</h4>
+                                    <p>Essayez d’autres mots-clés ou une autre catégorie.</p>
+                                    <a href="{{ route('site.blog') }}">Voir tous les articles</a>
                                 </div>
                             </div>
-                        </div>
-                    @empty
-                        <div class="text-center py-5">
-                            <p class="text-muted">Aucun article disponible pour le moment.</p>
-                        </div>
-                    @endforelse
+                        @endforelse
+                        @if($blogs->count() > 4)
+                            <div class="text-center mt-4">
+                                <a href="{{ route('site.blog') }}" class="btn btn-cjsen py-2 px-4 rounded-pill">
+                                    Voir plus de blogs
+                                </a>
+                            </div>
+                        @endif
+                    </div>
 
-                    @if($blogs->count() > 0)
-                        <div class="text-center mt-4">
-                            <a href="{{ route('site.blog') }}" class="btn btn-cjsen py-2 px-4 rounded-pill">
-                                Voir plus de blogs
-                            </a>
-                        </div>
-                    @endif
                 </div>
+
             </div>
         </div>
         <!-- Blog Section End -->
@@ -413,82 +443,6 @@
             </div>
         </div>
         <!-- Media Section End -->
-
-
-        <!-- Team Start -->
-        <div class="container-xxl pt-5 pb-3">
-            <div class="container-fluid">
-                <div class="row g-4 justify-content-center">
-                    <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
-                        <h5 class="section-title ff-secondary text-center text-primary fw-normal">NOTRE EQUIPE</h5>
-                        <h1 class="">Bureau Exécutif</h1>
-                    </div>
-
-                    <!-- Membre 1 -->
-                    <div class="col-lg-3 col-md-6">
-                        <div class="profile-card-2 text-center">
-                            <img src="{{ asset('media/mounirou.jpeg') }}" class="img img-responsive"
-                                alt="Mamadou Mounirou TALL">
-                            <div class="profile-name">Mamadou Mounirou TALL</div>
-                            <div class="profile-username">Président</div>
-                            <div class="profile-icons mt-2">
-                                {{-- <a href="#"><i class="fab fa-facebook"></i></a>
-                                <a href="#"><i class="fab fa-twitter"></i></a>
-                                <a href="#"><i class="fab fa-linkedin"></i></a> --}}
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Membre 2 -->
-                    <div class="col-lg-3 col-md-6">
-                        <div class="profile-card-2 text-center">
-                            <img src="{{ asset('media/ABABACAR.jpg') }}" class="img img-responsive" alt="Ababacar BA">
-                            <div class="profile-name">Ababacar BA</div>
-                            <div class="profile-username">Secrétaire Général</div>
-                            <div class="profile-icons mt-2">
-                                {{-- <a href="#"><i class="fab fa-facebook"></i></a>
-                                <a href="#"><i class="fab fa-twitter"></i></a>
-                                <a href="#"><i class="fab fa-linkedin"></i></a> --}}
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Membre 3 -->
-                    <div class="col-lg-3 col-md-6">
-                        <div class="profile-card-2 text-center">
-                            <img src="{{ asset('media/marianne.jpg') }}" class="img img-responsive"
-                                alt="Mariane Dji Fall Fatim TALL">
-                            <div class="profile-name">Mariane Dji Fall Fatim TALL</div>
-                            <div class="profile-username">Trésorerie / Porte-Parole</div>
-                            <div class="profile-icons mt-2">
-                                {{-- <a href="#"><i class="fab fa-facebook"></i></a>
-                                <a href="#"><i class="fab fa-twitter"></i></a>
-                                <a href="#"><i class="fab fa-linkedin"></i></a> --}}
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Membre 4 -->
-                    <div class="col-lg-3 col-md-6">
-                        <div class="profile-card-2 text-center">
-                            <img src="{{ asset('media/diam.png') }}" class="img img-responsive" alt="Diampathé SALL">
-                            <div class="profile-name">Diampathé SALL</div>
-                            <div class="profile-username">Commissaire aux Comptes</div>
-                            <div class="profile-icons mt-2">
-                                {{-- <a href="#"><i class="fab fa-facebook"></i></a>
-                                <a href="#"><i class="fab fa-twitter"></i></a>
-                                <a href="#"><i class="fab fa-linkedin"></i></a> --}}
-                            </div>
-                        </div>
-                    </div>
-
-
-                </div>
-            </div>
-        </div>
-        <!-- Team End -->
-
-
         <!-- ======================= Témoignages ======================= -->
 
 

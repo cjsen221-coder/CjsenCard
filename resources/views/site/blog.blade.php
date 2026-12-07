@@ -34,6 +34,7 @@
 
     <!-- Template Stylesheet -->
     <link href="{{ asset('site/css/style.css') }}" rel="stylesheet">
+    <link href="{{ asset('site/css/blog.css') }}" rel="stylesheet">
 </head>
 
 <body>
@@ -51,64 +52,109 @@
         <!-- Navbar & Hero Start -->
         <x-hero title="Blog" current="Blog" parent="" parentUrl="" titleSize="display-4" />
         <!-- Navbar & Hero End -->
-
-        <div class="container-xxl py-2">
+        <!-- Intro + recherche + filtres -->
+        <section class="bl-intro">
             <div class="container">
-                <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
-                    <h5 class="section-title ff-secondary text-center text-primary fw-normal">Blog</h5>
-                    <h1 class="mb-5">Derniers articles et actualités</h1>
-                </div>
+                {{-- <h5 class="section-title ff-secondary text-uppercase fw-normal text-primary">Blog</h5> --}}
+                <h1 class="bl-title">Derniers articles et actualités</h1>
+                {{-- <p class="bl-subtitle">
+                    Jeunesse, opportunités, citoyenneté, culture… retrouvez l’essentiel de l’actualité du CJSEN.
+                </p> --}}
+
+                <form action="{{ route('site.blog') }}" method="GET" class="bl-search" role="search">
+                    @if(request('category'))
+                        <input type="hidden" name="category" value="{{ request('category') }}">
+                    @endif
+                    <i class="fa-solid fa-magnifying-glass bl-search-icon"></i>
+                    <input type="text" name="search" value="{{ request('search') }}"
+                        placeholder="Rechercher un article, un thème…" aria-label="Rechercher un article">
+                    @if(request('search'))
+                        <a href="{{ route('site.blog', array_filter(['category' => request('category')])) }}"
+                            class="bl-search-clear" aria-label="Effacer la recherche">
+                            <i class="fa-solid fa-circle-xmark"></i>
+                        </a>
+                    @endif
+                    <button type="submit">Rechercher</button>
+                </form>
+
+                <nav class="bl-filters" aria-label="Catégories">
+                    <a href="{{ route('site.blog', array_filter(['search' => request('search')])) }}"
+                        class="bl-chip {{ request('category') ? '' : 'is-active' }}">Toutes</a>
+                    @foreach($categories as $cat)
+                        <a href="{{ route('site.blog', array_filter(['category' => $cat->slug, 'search' => request('search')])) }}"
+                            class="bl-chip {{ request('category') === $cat->slug ? 'is-active' : '' }}">
+                            {{ $cat->name }}
+                        </a>
+                    @endforeach
+                </nav>
+
+                @if(request()->filled('search') || request()->filled('category'))
+                    <p class="bl-results">
+                        <strong>{{ $blogs->total() }}</strong>
+                        article{{ $blogs->total() > 1 ? 's' : '' }} trouvé{{ $blogs->total() > 1 ? 's' : '' }}
+                        <a href="{{ route('site.blog') }}"><i class="fa-solid fa-rotate-left me-1"></i>Réinitialiser</a>
+                    </p>
+                @endif
             </div>
-        </div>
+        </section>
 
-        <form action="{{ route('site.blog') }}" method="GET" class="d-flex justify-content-center mb-4">
-            <div class="input-group" style="max-width: 500px; width: 100%;">
-                <input type="text" name="search" class="form-control" placeholder="Rechercher un article..."
-                    value="{{ request('search') }}">
-                <button class="btn btn-primary" type="submit">
-                    <i class="bi bi-search"></i>
-                </button>
-            </div>
-        </form>
-
-
-
-        <div class="container-xxl py-5">
+        <!-- Liste des articles -->
+        <section class="bl-list">
             <div class="container">
-                {{-- <div class="text-center wow fadeInUp" data-wow-delay="0.1s">
-                    <h5 class="section-title ff-secondary text-center text-primary fw-normal">Blog</h5>
-                    <h1 class="mb-5">Derniers articles et actualités</h1>
-                </div> --}}
-
                 <div class="row g-4">
                     @forelse($blogs as $blog)
+                        @php
+                            $words = count(preg_split('/\s+/u', trim(strip_tags($blog->content)), -1, PREG_SPLIT_NO_EMPTY));
+                            $minutes = max(1, (int) ceil($words / 200));
+                        @endphp
                         <div class="col-md-6 col-lg-4">
-                            <div class="card shadow-sm h-100">
-                                @if($blog->image)
-                                    <img src="{{ asset('public/' . $blog->image) }}" class="card-img-top"
-                                        alt="{{ $blog->title }}">
-                                @endif
-                                <div class="card-body d-flex flex-column">
-                                    <h5 class="card-title text-center">{{ $blog->title }}</h5>
-                                    <p class="card-text text-center">
-                                        {{-- {{ \Illuminate\Support\Str::limit($blog->content, 100, '...') }} --}}
-                                        {{ preg_replace('/^(.{0,100}).*$/us', '$1...', $blog->content) }}
+                            <article class="bl-card">
+                                <a href="{{ route('blog.show', $blog) }}" class="bl-card-media">
+                                    @if($blog->image)
+                                        <img src="{{ asset('public/' . $blog->image) }}" alt="{{ $blog->title }}"
+                                            loading="lazy">
+                                    @else
+                                        <div class="bl-card-placeholder"><i class="fa-regular fa-newspaper"></i></div>
+                                    @endif
+                                    @if($blog->category)
+                                        <span class="bl-card-badge">{{ $blog->category->name }}</span>
+                                    @endif
+                                </a>
+                                <div class="bl-card-body">
+                                    <div class="bl-meta">
+                                        <span><i
+                                                class="fa-regular fa-calendar"></i>{{ optional($blog->published_at)->translatedFormat('d F Y') }}</span>
+                                        <span><i class="fa-regular fa-clock"></i>{{ $minutes }} min de lecture</span>
+                                    </div>
+                                    <h3 class="bl-card-title">
+                                        <a href="{{ route('blog.show', $blog) }}">{{ $blog->title }}</a>
+                                    </h3>
+                                    <p class="bl-card-excerpt">
+                                        {{ $blog->excerpt ?: \Illuminate\Support\Str::limit(strip_tags($blog->content), 160) }}
                                     </p>
-                                    <a href="{{ route('blog.show', $blog) }}" class="mt-auto btn btn-primary">Lire la
-                                        suite</a>
+                                    <a href="{{ route('blog.show', $blog) }}" class="bl-card-link">
+                                        Lire la suite <i class="fa-solid fa-arrow-right"></i>
+                                    </a>
                                 </div>
-                            </div>
+                            </article>
                         </div>
                     @empty
-                        <p class="text-center text-muted">Aucun article pour le moment.</p>
+                        <div class="col-12">
+                            <div class="bl-empty">
+                                <i class="fa-regular fa-face-frown-open"></i>
+                                <h4>Aucun article trouvé</h4>
+                                <p>Essayez d’autres mots-clés ou une autre catégorie.</p>
+                                <a href="{{ route('site.blog') }}">Voir tous les articles</a>
+                            </div>
+                        </div>
                     @endforelse
                 </div>
 
-                <div class="mt-4">
-                    {{ $blogs->links() }}
+                <div class="bl-pagination d-flex justify-content-center mt-5">
+                    {{ $blogs->links('pagination::bootstrap-5') }}
                 </div>
             </div>
-        </div>
+        </section>
 
         <!-- Footer Start -->
         @include('site.layouts.footer')

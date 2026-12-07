@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'awstats' => [
+        'dir' => env('AWSTATS_DIR'),
+        'domain' => env('AWSTATS_DOMAIN', 'cjsen.sn'),
+    ],
+
 ];

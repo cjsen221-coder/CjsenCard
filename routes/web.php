@@ -15,20 +15,19 @@ use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 use App\Exports\CardsExport;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Controllers\CardQrController;
+use App\Http\Controllers\Admin\BlogCategoryController;
 
 
 // Route::get('/', function () {
 //     return view('site.accueil');
 // });
 
-Route::get('/q/{code}', [CardQrController::class, 'resolve'])
-    ->where('code', '[A-Za-z]+-\d+')
-    ->middleware('throttle:60,1')
-    ->name('qr.resolve');
+    Route::get('/q/{code}', [CardQrController::class, 'resolve'])
+        ->where('code', '[A-Za-z]+-\d+')
+        ->middleware('throttle:60,1')
+        ->name('qr.resolve');
 
-// Route::get('/cards/{card}', [CardController::class, 'show'])->name('cards.show');
-Route::get('/cards/{card:slug}', [CardController::class, 'show'])->name('cards.show');
-
+    Route::get('/cards/{card:slug}', [CardController::class, 'show'])->name('cards.show');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [CardController::class, 'dashboard'])->name('dashboard');
@@ -38,10 +37,20 @@ Route::middleware(['auth'])->group(function () {
 
     // Qr code
     Route::get('/qr-codes', [CardQrController::class, 'index'])->name('qr.index');
+    // Génération des cartes membres PDF
+    Route::get('/qr-codes/cartes', [CardQrController::class, 'cartes'])
+        ->name('qr.cartes');
+
+    Route::get('/qr-codes/{code}/carte', [CardQrController::class, 'carte'])
+        ->where('code', '[A-Za-z]+-\d+')
+        ->name('qr.carte');
     Route::post('/qr-codes/generate', [CardQrController::class, 'generate'])->name('qr.generate');
     Route::get('/qr-codes/zip', [CardQrController::class, 'zip'])->name('qr.zip');
     Route::get('/qr-codes/{code}/svg', [CardQrController::class, 'svg'])
         ->where('code', '[A-Za-z]+-\d+')->name('qr.svg');
+    Route::get('/qr-codes/cartes', [CardQrController::class, 'cartes'])->name('qr.cartes');
+    Route::get('/qr-codes/{code}/carte', [CardQrController::class, 'carte'])
+        ->where('code', '[A-Za-z]+-\d+')->name('qr.carte');
 
     Route::get('/qr-scan', [CardQrController::class, 'scan'])->name('qr.scan');
     Route::get('/qr/{code}/assign', [CardQrController::class, 'assignForm'])
@@ -56,12 +65,25 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/cards/{card}/qr', [CardController::class, 'showQr'])->name('cards.qr');
     // Route::get('/cards/{card}', [CardController::class, 'show'])->name('cards.show');
 
-    //Gérer les medias
-    Route::resource('blogs', BlogController::class);
+    //Gérer les articles
+    // Route::resource('blogs', BlogController::class);
+    Route::resource('articles', BlogController::class)
+        ->parameters(['articles' => 'blog'])
+        ->names('blogs');
     // Route::resource('medias', MediaController::class);
-    Route::resource('medias', MediaController::class);
+    // Route::resource('medias', MediaController::class);
+    Route::resource('evenements', MediaController::class)
+        ->parameters(['evenements' => 'event'])
+        ->except(['show'])
+        ->names('medias');
     Route::delete('media-image/{media}', [MediaController::class, 'destroyImage'])->name('destroyImage');
     Route::resource('videos', VideoController::class);
+
+    //Gérer les catégories
+    Route::resource('categories-blog', BlogCategoryController::class)
+        ->only(['index', 'store', 'update', 'destroy'])
+        ->parameters(['categories-blog' => 'category'])
+        ->names('blog-categories');
 
     // Gérer les domaines d'action
     Route::resource('domaine', DomaineController::class);
@@ -70,6 +92,10 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('temoignage', TemoignageController::class);
     Route::patch('temoignage/{temoignage}/approve', [TemoignageController::class, 'approve'])
         ->name('temoignage.approve');
+
+    Route::get('/cards/export/excel', function () {
+        return Excel::download(new CardsExport, 'liste-cartes.xlsx');
+    })->name('cards.export.excel');
 });
 
 Route::middleware('auth')->group(function () {
@@ -114,10 +140,6 @@ Route::post('/temoignages/store', [TemoignageController::class, 'storeUser'])
     ->name('temoignages.store.user');
 //     }
 // );
-
-Route::get('/cards/export/excel', function () {
-    return Excel::download(new CardsExport, 'liste-cartes.xlsx');
-})->name('cards.export.excel');
 
 
 // Route::group(

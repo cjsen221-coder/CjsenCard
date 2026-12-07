@@ -44,6 +44,28 @@
             ['Témoignages', \App\Models\Temoignage::count(), 'temoignage.index', '💬', 'bg-[#F6B623]/20'],
             ['Domaines d’action', \App\Models\Domaine::count(), 'domaine.index', '🎯', 'bg-[#003366]/10'],
         ];
+
+        // ---------- Fréquentation (AWStats) ----------
+        $awstats = new \App\Services\AwstatsReader();
+        $aw = $awstats->available() ? $awstats->month(now()) : null;
+
+        $dayLabels = [];
+        $dayVisits = [];
+        $topBlogs = collect();
+
+        if ($aw) {
+            for ($d = now()->startOfMonth(); $d->lte(now()); $d = $d->copy()->addDay()) {
+                $dayLabels[] = $d->format('d/m');
+                $dayVisits[] = $aw['days'][$d->format('Ymd')]['visits'] ?? 0;
+            }
+
+            $reads = collect($aw['urls'])
+                ->filter(fn($v, $url) => preg_match('#^/blog/\d+/?$#', $url))
+                ->mapWithKeys(fn($v, $url) => [(int) preg_replace('#\D#', '', $url) => $v]);
+            $titles = \App\Models\Blog::whereIn('id', $reads->keys())->pluck('title', 'id');
+            $topBlogs = $reads->sortDesc()->take(5)
+                ->map(fn($v, $id) => ['title' => $titles[$id] ?? 'Article n°' . $id, 'reads' => $v]);
+        }
     @endphp
 
     <x-slot name="header">
@@ -141,6 +163,71 @@
                             @endif
                         </div>
                     </div>
+                </div>
+            </section>
+
+            {{-- ===================== Fréquentation ===================== --}}
+            <section class="grid grid-cols-1 gap-6 lg:grid-cols-5">
+                <div class="rounded-2xl bg-white p-6 ring-1 ring-[#003366]/10 lg:col-span-3">
+                    <h3 class="text-base font-semibold text-[#003366]">Fréquentation du site</h3>
+                    <p class="text-sm text-[#003366]/60">
+                        {{ now()->locale('fr')->translatedFormat('F Y') }}
+                        @if ($aw && $aw['updated'])
+                            · mis à jour le {{ $aw['updated']->format('d/m/Y à H:i') }}
+                        @endif
+                    </p>
+
+                    @if ($aw)
+                        <dl class="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                            <div>
+                                <dt class="text-sm text-[#003366]/60">Visiteurs différents</dt>
+                                <dd class="text-2xl font-semibold tabular-nums text-[#003366]">
+                                    {{ number_format($aw['unique'], 0, ',', ' ') }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-sm text-[#003366]/60">Visites</dt>
+                                <dd class="text-2xl font-semibold tabular-nums text-[#003366]">
+                                    {{ number_format($aw['visits'], 0, ',', ' ') }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-sm text-[#003366]/60">Pages vues</dt>
+                                <dd class="text-2xl font-semibold tabular-nums text-[#003366]">
+                                    {{ number_format($aw['pages'], 0, ',', ' ') }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-sm text-[#003366]/60">Pages / visite</dt>
+                                <dd class="text-2xl font-semibold tabular-nums text-[#003366]">
+                                    {{ $aw['visits'] > 0 ? number_format($aw['pages'] / $aw['visits'], 1, ',', '') : '0' }}
+                                </dd>
+                            </div>
+                        </dl>
+
+                        <div class="relative mt-4 h-56">
+                            <canvas id="visitsChart" role="img" aria-label="Visites par jour"></canvas>
+                        </div>
+                    @else
+                        <p class="mt-4 rounded-xl bg-[#003366]/5 p-4 text-sm text-[#003366]/70">
+                            Les statistiques ne sont pas accessibles pour le moment (dossier AWStats introuvable ou mois
+                            sans données).
+                        </p>
+                    @endif
+                </div>
+
+                <div class="rounded-2xl bg-white p-6 ring-1 ring-[#003366]/10 lg:col-span-2">
+                    <h3 class="text-base font-semibold text-[#003366]">Articles les plus lus</h3>
+                    <p class="text-sm text-[#003366]/60">Pages vues ce mois-ci</p>
+                    <ul class="mt-3">
+                        @forelse ($topBlogs as $item)
+                            <li
+                                class="flex items-center justify-between gap-3 border-t border-[#003366]/10 py-3 first:border-t-0">
+                                <span class="truncate text-sm text-[#003366]">{{ $item['title'] }}</span>
+                                <span
+                                    class="shrink-0 text-sm font-semibold tabular-nums text-[#003366]">{{ $item['reads'] }}</span>
+                            </li>
+                        @empty
+                            <li class="text-sm text-[#003366]/70">Pas encore de données.</li>
+                        @endforelse
+                    </ul>
                 </div>
             </section>
 
@@ -261,6 +348,31 @@
 
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.js"></script>
         <script>
+
+            @if ($aw)
+            new Chart(document.getElementById('visitsChart'), {
+                type: 'line',
+                data: {
+                    labels: @json($dayLabels),
+                    datasets: [{
+                        label: 'Visites',
+                        data: @json($dayVisits),
+                        borderColor: '#23C1B5',
+                        backgroundColor: 'rgba(35, 193, 181, .15)',
+                        fill: true, tension: .35, pointRadius: 3
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: 'rgba(0, 51, 102, 0.08)' } }
+                    }
+                }
+            });
+            @endif
+
             Chart.defaults.color = '#003366';
             Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
 

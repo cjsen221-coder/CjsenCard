@@ -6,22 +6,40 @@
 
     {{-- TITRE --}}
     <label class="block mb-2 font-semibold">Titre de l'article</label>
-    <input name="title" type="text" class="w-full p-2 border rounded mb-4" 
+    <input name="title" type="text" class="w-full p-2 border rounded mb-4"
         value="{{ old('title', $blog->title ?? '') }}" required>
+
+    {{-- CATÉGORIE --}}
+    <label class="block mb-2 font-semibold">Catégorie</label>
+    <select name="blog_category_id" class="w-full p-2 border rounded mb-4" required>
+        <option value="">-- Choisir une catégorie --</option>
+        @foreach($categories as $category)
+            <option value="{{ $category->id }}" @selected(old('blog_category_id', $blog->blog_category_id ?? '') == $category->id)>
+                {{ $category->name }}
+            </option>
+        @endforeach
+    </select>
+
+    {{-- DATE DE PUBLICATION --}}
+    <label class="block mb-2 font-semibold">Date de publication</label>
+    <input name="published_at" type="date" class="w-full p-2 border rounded mb-4"
+        value="{{ old('published_at', optional($blog->published_at)->format('Y-m-d') ?? now()->format('Y-m-d')) }}">
 
     {{-- EXCERPT --}}
     <label class="block mb-2 font-semibold">Résumé / Extrait</label>
-    <textarea name="excerpt" class="w-full p-2 border rounded mb-4">{{ old('excerpt', $blog->excerpt ?? '') }}</textarea>
+    <textarea name="excerpt"
+        class="w-full p-2 border rounded mb-4">{{ old('excerpt', $blog->excerpt ?? '') }}</textarea>
 
     {{-- CONTENU --}}
     <label class="block mb-2 font-semibold">Contenu</label>
-    <textarea name="content" class="w-full p-2 border rounded mb-4" rows="6" required>{{ old('content', $blog->content ?? '') }}</textarea>
+    <textarea name="content" class="w-full p-2 border rounded mb-4" rows="6"
+        required>{{ old('content', $blog->content ?? '') }}</textarea>
 
     {{-- IMAGE --}}
     <label class="block mb-2 font-semibold">Image de l'article</label>
     @if($blog->image ?? false)
-        <img id="image-preview" src="{{ asset('public/'.$blog->image) }}" 
-             alt="image" class="w-32 h-32 object-cover mb-2 rounded">
+        <img id="image-preview" src="{{ asset('public/' . $blog->image) }}" alt="image"
+            class="w-32 h-32 object-cover mb-2 rounded">
     @else
         <img id="image-preview" src="" alt="image" class="w-32 h-32 object-cover mb-2 hidden rounded">
     @endif

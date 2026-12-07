@@ -71,8 +71,8 @@
                         <div class="row gy-4">
                             <div class="col-md-4">
                                 <h5 class="section-title ff-secondary fw-normal text-start text-primary">Email</h5>
-                                <a href="mailto:cjsen221@gmail.com">
-                                    <p><i class="fa fa-envelope-open text-primary me-2"></i>cjsen221@gmail.com</p>
+                                <a href="mailto:cjsen@cjsen.sn">
+                                    <p><i class="fa fa-envelope-open text-primary me-2"></i>cjsen@cjsen.sn</p>
                                 </a>
                             </div>
                             <div class="col-md-4">

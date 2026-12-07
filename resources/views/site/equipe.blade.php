@@ -213,7 +213,7 @@
                     ],
                     [
                         'poste' => 'Coordonnatrice',
-                        'nomCellule' => 'Cellule Partenariats et Relations Extérieures (CPRE)',
+                        'nomCellule' => 'Cellule Relations Extérieures et Partenariales (CREP)',
                         'membre' => ['nom' => 'Mariama SOW', 'photo' => 'media/mari.png'],
                         'missions' => [
                             'Développer et maintenir des partenariats stratégiques et institutionnels.',

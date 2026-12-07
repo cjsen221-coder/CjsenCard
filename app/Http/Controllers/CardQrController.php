@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use ZipArchive;
+use Illuminate\Support\Facades\Auth;
 
 class CardQrController extends Controller
 {
@@ -16,20 +17,19 @@ class CardQrController extends Controller
      ------------------------------------------------------------------ */
     public function resolve(string $code)
     {
+        // Visiteur : aucune lecture de la carte
+        if (! Auth::check()) {
+            // Après connexion, un admin reviendra sur cette carte
+            session()->put('url.intended', url()->current());
+
+            return response()->view('qr.restricted', [], 403);
+        }
+
         $qr = CardQr::with('card')->where('code', strtoupper($code))->firstOrFail();
 
-        // QR déjà attribué → fiche du membre
-        if ($qr->isAssigned()) {
-            return redirect()->route('cards.show', $qr->card);
-        }
-
-        // QR libre + admin connecté → formulaire d'attribution
-        if (auth()->check()) {
-            return redirect()->route('qr.assign', $qr->code);
-        }
-
-        // QR libre + visiteur → message neutre
-        return view('qr.inactive', ['code' => $qr->code]);
+        return $qr->isAssigned()
+            ? redirect()->route('cards.show', $qr->card)
+            : redirect()->route('qr.assign', $qr->code);
     }
 
     /* ------------------------------------------------------------------
@@ -137,6 +137,63 @@ class CardQrController extends Controller
             'Content-Type'        => 'image/svg+xml',
             'Content-Disposition' => 'attachment; filename="' . $qr->code . '.svg"',
         ]);
+    }
+
+    /** Une seule carte (recto + verso) en PDF. */
+    public function carte(string $code)
+    {
+        $qr = CardQr::where('code', strtoupper($code))->firstOrFail();
+
+        return $this->afficherCartes(collect([$qr]));
+    }
+
+    /** Plusieurs cartes : ZIP de PDF (plage de numéros). */
+    /** Plusieurs cartes : ZIP de PDF. */
+    public function cartes(Request $request)
+    {
+        $request->validate([
+            'from' => 'nullable|integer|min:1',
+            'to'   => 'nullable|integer|min:1',
+            'tous' => 'nullable|boolean',
+        ]);
+
+        $query = CardQr::orderBy('number');
+
+        $plage = $request->filled('from') || $request->filled('to');
+
+        // Sans plage : seulement les QR disponibles (sauf si "tous" est coché).
+        // Avec une plage : tous les QR de la plage, attribués ou non.
+        if (! $plage && ! $request->boolean('tous')) {
+            $query->available();
+        }
+        if ($request->filled('from')) {
+            $query->where('number', '>=', (int) $request->input('from'));
+        }
+        if ($request->filled('to')) {
+            $query->where('number', '<=', (int) $request->input('to'));
+        }
+
+        $qrs = $query->limit(100)->get();      // 100 cartes max par ZIP
+
+        if ($qrs->isEmpty()) {
+            return back()->with('error', 'Aucun QR code dans cette plage.');
+        }
+
+        return $this->afficherCartes($qrs);
+    }
+
+    private function afficherCartes($qrs)
+    {
+        $cartes = $qrs->map(fn($q) => [
+            'code'    => $q->code,
+            'contenu' => $q->url(),            // même contenu que ton svg()
+        ])->values()->all();
+
+        $zipNom = count($cartes) > 1
+            ? 'cartes-' . $qrs->first()->code . '-a-' . $qrs->last()->code . '.zip'
+            : $qrs->first()->code . '.pdf';
+
+        return view('qr.cartes', compact('cartes', 'zipNom'));
     }
 
     /* ------------------------------------------------------------------

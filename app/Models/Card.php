@@ -55,6 +55,14 @@ class Card extends Model
                 $slug = $baseSlug . '-' . $count++;
             }
 
+            // Carte supprimée → son QR redevient disponible
+            static::deleting(function ($card) {
+                CardQr::where('card_id', $card->id)->update([
+                    'card_id'     => null,
+                    'assigned_at' => null,
+                ]);
+            });
+
             $card->slug = $slug;
         });
     }

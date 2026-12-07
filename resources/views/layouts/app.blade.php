@@ -4,6 +4,9 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    @guest
+        <meta name="robots" content="noindex, nofollow">
+    @endguest
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>ADMIN - Sen Carrefour Jeunesse</title>
@@ -48,7 +51,9 @@
 <body class="font-sans antialiased bg-gray-100 h-screen overflow-hidden">
     <div class="flex flex-col h-full">
         <!-- Navigation -->
-        @include('layouts.navigation')
+        @auth
+            @include('layouts.navigation')
+        @endauth
 
         <!-- Page Header -->
         @isset($header)
@@ -66,7 +71,7 @@
 
         <!-- Footer -->
         <footer class="bg-[#003366] text-white text-center py-3 text-sm">
-            &copy; {{ date('Y') }} Sen Carrefour Jeunesse, Tous droits réservés | Conception : Cellule du
+            &copy;2026 Sen Carrefour Jeunesse, Tous droits réservés | Conception : Cellule du
             Numérique et de l'Innovation
             Digitale (CNID)
         </footer>

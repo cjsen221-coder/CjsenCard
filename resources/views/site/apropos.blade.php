@@ -44,7 +44,7 @@
 </head>
 
 <body>
-    <div class="container-xxl bg-white p-0">
+    <div class="container-xxl bg-white p-0 apropos-page">
         <!-- Spinner Start -->
         <div id="spinner"
             class="show bg-white position-fixed translate-middle w-100 vh-100 top-50 start-50 d-flex align-items-center justify-content-center">
@@ -57,228 +57,135 @@
         <!-- Navbar & Hero Start -->
         <x-hero title="A Propos" current="A Propos" parent="" parentUrl="" titleSize="display-4" />
 
-
-        <section class="apropos-header text-center">
-        </section>
-
-        <!-- Historique -->
-        <section class="apropos-section" id="historique">
-            <div class="container d-flex flex-wrap align-items-center">
-                <div class="apropos-image">
-                    <img src="{{ asset('media/19.jpg') }}">
-                </div>
-                <div class="apropos-text">
-                    <h2>Notre Historique</h2>
-                    <p>
-                        Le XXIe siècle est celui de la jeunesse. Jamais dans l’histoire, l’humanité n’a compté autant de
-                        jeunes.
-                        En Afrique en particulier, elle représente plus de 60% de la population. Cette force est une
-                        chance, mais
-                        elle porte aussi en elle des défis immenses : chômage endémique, dérèglements climatiques,
-                        désorientation
-                        scolaire et professionnelle, perte de repères citoyens, inégalités grandissantes.
-                        Face à ces réalités, un constat s’impose : les jeunes ont soif de repères, d’opportunités et de
-                        cadres
-                        solides pour tracer leur chemin. C’est de ce constat qu’est né Sen Carrefour Jeunesse (CJSEN),
-                        comme une réponse,
-                        mais aussi comme un appel : si nous voulons transformer nos sociétés, nous devons d’abord donner
-                        à la
-                        jeunesse les moyens de se transformer elle-même.
-                    </p>
-                </div>
+        <!-- Introduction -->
+        <section class="ap-intro">
+            <div class="ap-wrap ap-reveal">
+                <blockquote>
+                    Donner à la jeunesse les moyens de se transformer elle-même.
+                </blockquote>
             </div>
         </section>
 
-        <!-- Missions -->
-        <section class="apropos-section" id="missions">
-            <div class="container d-flex flex-wrap align-items-center">
-                <div class="apropos-image">
-                    <img src="{{ asset('media/15.jpg') }}" alt="Nos missions">
-                </div>
-                <div class="apropos-text">
-                    <h2>Nos Missions</h2>
-                    <p>
-                        De cette vision est née notre mission. CJSEN accompagne la jeunesse du Sénégal, d’Afrique et du
-                        monde
-                        entier, en lui offrant un accès à l’information, à la formation, à l’orientation et à la
-                        sensibilisation.
-                        Car nous croyons que l’avenir se construit d’abord par l’éducation et l’engagement. Notre rôle
-                        est
-                        donc
-                        simple et essentiel : permettre à chaque jeune de disposer des outils nécessaires pour faire des
-                        choix éclairés, devenir un citoyen responsable et contribuer au bien commun.
-                    </p>
-                </div>
-            </div>
-        </section>
+        <!-- Blocs empilés : Historique, Missions, Valeurs -->
+        <section class="ap-stack">
+            <div class="ap-wrap">
 
-        <!-- Valeurs -->
-        <section class="apropos-section" id="valeurs">
-            <div class="container d-flex flex-wrap align-items-center">
-                <div class="apropos-image">
-                    <img src="{{ asset('media/16.jpg') }}" alt="Nos valeurs">
-                </div>
-                <div class="apropos-text">
-                    <h2>Nos Valeurs</h2>
-                    <p>
-                        Au cœur de nos actions, nos valeurs sont la charpente de notre engagement :
-                        Engagement
-                        Responsabilité
-                        Partage
-                        Exemplarité
-                        Citoyenneté active
-                        Epanouissement
-                        Ces valeurs ne sont pas de simples mots. Elles sont le souffle qui anime chacune de nos actions,
-                        le ciment qui lie nos membres et la promesse que nous faisons à la jeunesse.
-                    </p>
-                </div>
+                <article class="ap-card" id="historique" style="--i:0">
+                    <div class="ap-card-media">
+                        <img src="{{ asset('media/19.jpg') }}" alt="Notre historique">
+                    </div>
+                    <div class="ap-card-body">
+                        <h2 class="ap-title">Notre Historique</h2>
+                        <p>
+                            En Afrique, la jeunesse représente plus de 60% de la population : une chance, mais aussi des
+                            défis immenses. De ce constat est né Sen Carrefour Jeunesse (CJSEN), une réponse à la soif de
+                            repères et d’opportunités des jeunes.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="ap-card ap-flip" id="missions" style="--i:1">
+                    <div class="ap-card-media">
+                        <img src="{{ asset('media/15.jpg') }}" alt="Nos missions">
+                    </div>
+                    <div class="ap-card-body">
+                        <h2 class="ap-title">Nos Missions</h2>
+                        <p>
+                            Accompagner la jeunesse du Sénégal, d’Afrique et du monde par l’information, la formation,
+                            l’orientation et la sensibilisation, pour faire des choix éclairés et devenir des citoyens
+                            responsables.
+                        </p>
+                    </div>
+                </article>
+
+                <article class="ap-card" id="valeurs" style="--i:2">
+                    <div class="ap-card-media">
+                        <img src="{{ asset('media/16.jpg') }}" alt="Nos valeurs">
+                    </div>
+                    <div class="ap-card-body">
+                        <h2 class="ap-title">Nos Valeurs</h2>
+                        <div class="ap-chips">
+                            <span class="ap-chip"><i class="fa-solid fa-handshake-angle"></i>Engagement</span>
+                            <span class="ap-chip"><i class="fa-solid fa-scale-balanced"></i>Responsabilité</span>
+                            <span class="ap-chip"><i class="fa-solid fa-share-nodes"></i>Partage</span>
+                            <span class="ap-chip"><i class="fa-solid fa-star"></i>Exemplarité</span>
+                            <span class="ap-chip"><i class="fa-solid fa-landmark-flag"></i>Citoyenneté active</span>
+                            <span class="ap-chip"><i class="fa-solid fa-seedling"></i>Epanouissement</span>
+                        </div>
+                    </div>
+                </article>
+
             </div>
         </section>
 
         <!-- Antennes -->
-        <section class="antennes-section" id="relations" style="background:#f9f9f9; padding:80px 20px;">
-
-            <div class="container">
-                <h2>Relations Extérieures (Nos Antennes)</h2>
-                <p>
-                    Présents dans plusieurs régions, nos antennes locales assurent la proximité avec les bénéficiaires
-                    et garantissent la mise en œuvre efficace de nos programmes.
+        <section class="ap-antennes" id="relations">
+            <div class="ap-wrap">
+                <h2 class="ap-title ap-center ap-reveal">Nos Antennes</h2>
+                <p class="ap-lead ap-reveal" style="--d:1">
+                    Des antennes locales pour rester proches des bénéficiaires.
                 </p>
 
-                <div class="map-container">
-                    <img src="{{ asset('media/senegalregions.png') }}" alt="Carte des régions du Sénégal">
-
-                    <!-- Dakar -->
-                    <div class="pin" style="top: 42%; left: 2%;"></div>
-
-                    <!-- Thiès -->
-                    <div class="pin" style="top: 45%; left: 10%;"></div>
-
-                    <!-- Keur Moussa Frontière (Zone Kaolack) -->
-                    <div class="pin" style="top: 62%; left: 30%;"></div>
-                </div>
-                <div class="antenne-cards">
-                    <div class="antenne-card">
-                        <h4>Antenne de Dakar</h4>
-                        <p>Siège principal — coordination des projets et formations communautaires.</p>
+                <div class="ap-antennes-grid">
+                    <div class="map-container ap-reveal">
+                        <img src="{{ asset('media/senegalregions.png') }}" alt="Carte des régions du Sénégal">
+                        <!-- Dakar -->
+                        <div class="pin" style="top: 42%; left: 2%;"></div>
+                        <!-- Thiès -->
+                        <div class="pin" style="top: 45%; left: 10%;"></div>
+                        <!-- Keur Moussa Frontière (Zone Kaolack) -->
+                        <div class="pin" style="top: 62%; left: 30%;"></div>
                     </div>
-                    <div class="antenne-card">
-                        <h4>Antenne de Thiès</h4>
-                        <p>Engagée dans le développement et l’autonomisation des jeunes.</p>
-                    </div>
-                    <div class="antenne-card">
-                        <h4>Antenne de Keur Moussa</h4>
-                        <p>Spécialisée dans les actions éducatives et la promotion des enfants.</p>
+
+                    <div class="ap-antenne-list">
+                        <div class="ap-antenne-row ap-reveal" style="--d:1">
+                            <h4>Antenne de Dakar</h4>
+                            <p>Siège principal — coordination des projets et formations.</p>
+                        </div>
+                        <div class="ap-antenne-row ap-reveal" style="--d:2">
+                            <h4>Antenne de Thiès</h4>
+                            <p>Développement et autonomisation des jeunes.</p>
+                        </div>
+                        <div class="ap-antenne-row ap-reveal" style="--d:3">
+                            <h4>Antenne de Keur Moussa</h4>
+                            <p>Actions éducatives et promotion des enfants.</p>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-
-        <!-- Partenariats -->
-
-        <section class="partenariats-section" id="partenariats"
-            style="background: #f9f9f9;padding: 80px 20px;text-align: center;">
-            <style>
-                .partenariats-section .section-title {
-                    font-size: 2.2rem;
-                    font-weight: bold;
-                    color: #0b3d91;
-                    margin-bottom: 15px;
-                }
-
-                .partenariats-section .section-intro {
-                    color: #555;
-                    font-size: 1.1rem;
-                    max-width: 700px;
-                    margin: 0 auto 50px auto;
-                    line-height: 1.7;
-                }
-
-                .partenariats-section .logos-grid {
-                    display: grid;
-                    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-                    gap: 30px;
-                    align-items: center;
-                    justify-items: center;
-                }
-
-                .partenariats-section .logo-item {
-                    background: white;
-                    border-radius: 12px;
-                    padding: 25px;
-                    transition: all 0.3s ease;
-                    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
-                }
-
-                .partenariats-section .logo-item:hover {
-                    transform: translateY(-5px);
-                    box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
-                }
-
-                .partenariats-section .logo-item img {
-                    max-width: 120px;
-                    height: auto;
-                    filter: grayscale(100%);
-                    opacity: 0.8;
-                    transition: all 0.3s ease;
-                }
-
-                .partenariats-section .logo-item:hover img {
-                    filter: grayscale(0%);
-                    opacity: 1;
-                }
-
-                @media (max-width: 768px) {
-                    .partenariats-section .section-title {
-                        font-size: 1.8rem;
-                    }
-
-                    .partenariats-section .logo-item {
-                        padding: 15px;
-                    }
-
-                    .partenariats-section .logo-item img {
-                        max-width: 100px;
-                    }
-                }
-            </style>
-
-            <div class="container text-center">
-                <h2 class="section-title">Nos partenariats</h2>
-                <p class="section-intro">
-                    Nous travaillons main dans la main avec plusieurs institutions, entreprises et organisations
-                    partageant nos valeurs et notre vision d’un développement inclusif et durable.
+        <!-- Partenaires -->
+        <section class="ap-partners" id="partenariats">
+            <div class="ap-wrap">
+                <h2 class="ap-title ap-center ap-reveal">Nos partenaires</h2>
+                <p class="ap-lead ap-reveal" style="--d:1">
+                    Ils partagent notre vision d’un développement inclusif et durable.
                 </p>
+
+                @php
+                    // Une ligne par partenaire : 'Nom' => 'chemin/logo.png'
+                    $partenaires = [
+                        'Partenaire 1' => 'public/partenaires/todo.jpeg',
+                        // 'Partenaire 2' => 'partenaires/todo.jpeg',
+                    ];
+                @endphp
 
                 <div class="logos-grid">
-                    {{-- <div class="logo-item">
-                        <img src="{{ asset('media/partner1.jpeg') }}" alt="Partenaire 1">
-                    </div>
-                    <div class="logo-item">
-                        <img src="{{ asset('media/partner2.png') }}" alt="Partenaire 2">
-                    </div>
-                    <div class="logo-item">
-                        <img src="{{ asset('media/partner3.png') }}" alt="Partenaire 3">
-                    </div>
-                    <div class="logo-item">
-                        <img src="{{ asset('media/partner4.png') }}" alt="Partenaire 4">
-                    </div>
-                    <div class="logo-item">
-                        <img src="{{ asset('media/partner5.png') }}" alt="Partenaire 5">
-                    </div>
-                    <div class="logo-item">
-                        <img src="{{ asset('media/partner1.jpeg') }}" alt="Partenaire 6">
-                    </div> --}}
+                    @foreach($partenaires as $nom => $logo)
+                        <div class="logo-item ap-reveal" style="--d:{{ $loop->index }}">
+                            <img src="{{ asset($logo) }}" alt="{{ $nom }}" loading="lazy">
+                        </div>
+                    @endforeach
+                </div>
 
+                <div class="ap-cta ap-reveal">
+                    <a href="{{ url('/contact') }}" class="ap-btn">Devenir partenaire</a>
                 </div>
             </div>
         </section>
 
-
         <!-- ======================= Témoignages ======================= -->
-
-
         <div class="container-xxl py-4 wow fadeInUp" data-wow-delay="0.1s">
             <div class="container-fluid">
                 <div class="text-center">
@@ -286,7 +193,6 @@
                     </h5>
                     <h1 class="mb-5">Témoignages de nos membres</h1>
                 </div>
-
 
                 @if($temoignages->count() > 1)
                     <div class="owl-carousel testimonial-carousel owl-theme">
@@ -324,7 +230,6 @@
                 @else
                     <p class="text-center text-muted">Aucun témoignage pour le moment.</p>
                 @endif
-
             </div>
 
             <div class="text-center mt-4">
@@ -339,9 +244,7 @@
                     <div class="modal-content">
 
                         <div class="modal-header">
-                            <h5 class="modal-title" id="temoignageModalLabel">
-                                ✍️ Ajouter un témoignage
-                            </h5>
+                            <h5 class="modal-title" id="temoignageModalLabel">✍️ Ajouter un témoignage</h5>
                             <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal"></button>
                         </div>
 
@@ -380,7 +283,6 @@
                                 <button class="btn btn-primary w-100 py-2 mt-3 rounded-3 btn-send">
                                     ✅ Envoyer le témoignage
                                 </button>
-
                             </form>
 
                         </div>
@@ -391,16 +293,12 @@
                     </div>
                 </div>
             </div>
-
         </div>
-
         <!-- ======================= Fin Témoignages ======================= -->
-
 
         <!-- Footer Start -->
         @include('site.layouts.footer')
         <!-- Footer End -->
-
 
         <!-- Back to Top -->
         <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="bi bi-arrow-up"></i></a>
@@ -422,6 +320,49 @@
     <!-- jQuery (nécessaire pour Counter-Up 1) -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/OwlCarousel2/2.3.4/owl.carousel.min.js"></script>
+
+    <script>
+        (function () {
+            var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            // Apparition progressive
+            var items = document.querySelectorAll('.ap-reveal');
+            if (reduce || !('IntersectionObserver' in window)) {
+                items.forEach(function (el) { el.classList.add('ap-in'); });
+            } else {
+                var io = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (e) {
+                        if (e.isIntersecting) { e.target.classList.add('ap-in'); io.unobserve(e.target); }
+                    });
+                }, { threshold: 0.15 });
+                items.forEach(function (el) { io.observe(el); });
+            }
+
+            // Empilement : le bloc précédent recule légèrement quand le suivant le recouvre
+            var cards = Array.prototype.slice.call(document.querySelectorAll('.ap-card'));
+            if (reduce || cards.length < 2) return;
+            var ticking = false;
+            function update() {
+                var desktop = window.innerWidth > 768;
+                cards.forEach(function (card, i) {
+                    var next = cards[i + 1];
+                    if (!desktop || !next) { card.style.transform = ''; card.style.filter = ''; return; }
+                    var top = parseFloat(getComputedStyle(card).top) || 0;
+                    var h = card.offsetHeight;
+                    var dist = next.getBoundingClientRect().top - top;
+                    var p = Math.min(Math.max(1 - dist / h, 0), 1);
+                    card.style.transform = 'scale(' + (1 - p * 0.05) + ')';
+                    card.style.filter = 'brightness(' + (1 - p * 0.06) + ')';
+                });
+                ticking = false;
+            }
+            window.addEventListener('scroll', function () {
+                if (!ticking) { ticking = true; requestAnimationFrame(update); }
+            }, { passive: true });
+            window.addEventListener('resize', update);
+            update();
+        })();
+    </script>
 
     <script>
         $(document).ready(function () {
